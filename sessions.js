@@ -82,6 +82,7 @@ $('sessionForm').onsubmit = e => {
   const s = Tichu.create({ name, players, mode: $('sessionMode').value, target: Number($('setupTarget').value) });
   if (editingSetup) {
     freshSession = false;
+    s.firstShuffleSeat = state.firstShuffleSeat ?? 0;
     s.id = state.id; s.draft = draft(); if (state.timer) s.timer = { ...state.timer }; library.sessions[library.sessions.indexOf(state)] = s; state = s; restoreDraft(); persist(); render();
   } else { library.sessions.push(s); activate(s); }
   $('sessionDialog').close(); announce(`${s.name} ${editingSetup ? 'updated' : 'created'}. Ready for the first hand.`);

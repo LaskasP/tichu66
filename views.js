@@ -48,6 +48,21 @@ function render() {
   renderStandings(fixed);
   renderHistory(a, b);
   syncDropdowns();
+  renderShuffler();
+}
+
+function renderShuffler() {
+  const seat = Tichu.shuffleSeat(state);
+  const badge = $('shuffleBadge');
+  const row = $('p' + seat).parentElement;
+  for (let i = 0; i < 4; i++) {
+    const trigger = $('p' + i + '-trigger');
+    trigger.parentElement.classList.toggle('is-shuffling', i === seat);
+    if (i === seat) trigger.setAttribute('aria-describedby', badge.id);
+    else trigger.removeAttribute('aria-describedby');
+  }
+  if (badge.parentElement !== row) row.append(badge);
+  badge.hidden = false;
 }
 
 function renderStandings(fixed) {

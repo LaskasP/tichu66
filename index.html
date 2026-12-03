@@ -155,16 +155,13 @@
                 <h2 id="teamA-heading">Team A</h2>
               </div>
               <div class="player-picks">
-                <select
-                  id="p0"
-                  aria-label="Team A first player"
-                  onchange="lineupChanged(0)"
-                ></select
-                ><select
-                  id="p1"
-                  aria-label="Team A second player"
-                  onchange="lineupChanged(1)"
-                ></select>
+                <div class="player-seat">
+                  <select id="p0" aria-label="Team A first player" onchange="lineupChanged(0)"></select>
+                  <span class="shuffle-badge" id="shuffleBadge" hidden>Shuffles</span>
+                </div>
+                <div class="player-seat">
+                  <select id="p1" aria-label="Team A second player" onchange="lineupChanged(1)"></select>
+                </div>
               </div>
               <div class="game-total" id="totalA">0</div>
               <p class="total-caption">game points</p>
@@ -214,16 +211,12 @@
                 <h2 id="teamB-heading">Team B</h2>
               </div>
               <div class="player-picks">
-                <select
-                  id="p2"
-                  aria-label="Team B first player"
-                  onchange="lineupChanged(2)"
-                ></select
-                ><select
-                  id="p3"
-                  aria-label="Team B second player"
-                  onchange="lineupChanged(3)"
-                ></select>
+                <div class="player-seat">
+                  <select id="p2" aria-label="Team B first player" onchange="lineupChanged(2)"></select>
+                </div>
+                <div class="player-seat">
+                  <select id="p3" aria-label="Team B second player" onchange="lineupChanged(3)"></select>
+                </div>
               </div>
               <div class="game-total" id="totalB">0</div>
               <p class="total-caption">game points</p>

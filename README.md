@@ -29,6 +29,8 @@ In the six-player rotating cycle, everyone plays 10 matches, rests 5, and partne
 
 For 5 or 6 players, change the sitting-out player or a team selector anytime, including during a match. Team scores and hand drafts stay in place. Fixed six-player pairs move together. The lineup that finishes the match receives its full points and win/loss result; players sitting out at the finish receive none. Past match results remain unchanged by later substitutions.
 
+The **Shuffles** badge marks who shuffles for the upcoming hand. Each new match starts with a randomly chosen active seat, then the shuffle moves around the table after each saved hand (A1 → B1 → A2 → B2). A substitute takes over the seat’s place in the rotation. Older saves without a starting seat use Team A’s first seat as the start of that match’s rotation.
+
 Sessions automatically save in browser localStorage under `tichu-sessions-v1`. Each **Export JSON** downloads just the selected session as schema version 3, with a stable ID and editable name. Import adds a session; a matching ID offers update or copy. New exports require the updated app.
 
 To move your ongoing game, export a backup in the original app and import it here. Keep the same local address and port to reuse browser storage. Data does not sync between devices or origins. If saved data cannot be loaded, it is left untouched and the app reports the problem rather than overwriting it. Browser storage is not a substitute for an exported backup.

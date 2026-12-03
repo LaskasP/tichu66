@@ -70,6 +70,42 @@ function finish(s) {
   assert.equal(engine.valid(s), true);
 }
 
+test('shuffle rotation starts at any active seat and wraps around alternating teams', t => {
+  const random = t.mock.method(Math, 'random');
+  const clockwise = [0, 2, 1, 3];
+  for (const [first, start] of clockwise.entries()) {
+    random.mock.mockImplementation(() => (start + 0.5) / 4);
+    const s = session(6);
+    for (let i = 0; i <= 4; i++) {
+      assert.equal(engine.shuffleSeat(s), clockwise[(first + i) % 4]);
+      s.hands.push(score(50, 50));
+    }
+  }
+});
+
+test('shuffle rotation survives reload, substitutions and undo across matches', t => {
+  const random = t.mock.method(Math, 'random', () => 0.55);
+  const s = session(5);
+  assert.equal(engine.shuffleSeat(s), 2);
+  s.hands.push(score(100, 0));
+  assert.equal(engine.shuffleSeat(engine.migrate(copy(s))), 1);
+  const incoming = s.order[4];
+  engine.changeSeat(s, 1, incoming);
+  assert.equal(s.order[engine.shuffleSeat(s)], incoming);
+
+  random.mock.mockImplementation(() => 0.9);
+  finish(s);
+  assert.equal(engine.shuffleSeat(s), 3);
+  const reopened = engine.migrate(copy(s));
+  engine.reopen(reopened);
+  reopened.hands.pop();
+  assert.equal(engine.shuffleSeat(reopened), 1);
+  assert.equal(reopened.order[engine.shuffleSeat(reopened)], incoming);
+
+  delete reopened.firstShuffleSeat;
+  assert.equal(engine.shuffleSeat(engine.migrate(copy(reopened))), 2);
+});
+
 test('mid-match substitutions preserve scores and credit the finishing lineup', () => {
   for (const n of [5, 6]) {
     const s = session(n);
@@ -237,7 +273,8 @@ test('six rotating players: over 15 matches each plays 10, rests 5 and partners 
 });
 
 for (const [n, mode, target] of [[4, 'fixed', 500], [5, 'rotating', 1000], [6, 'fixed', 1000], [6, 'rotating', 500]]) {
-  test(`JSON roundtrip resumes preview and completion: ${n} players, ${mode}, target ${target}`, () => {
+  test(`JSON roundtrip resumes preview and completion: ${n} players, ${mode}, target ${target}`, t => {
+    t.mock.method(Math, 'random', () => 0.5);
     const original = session(n, mode, target);
     for (let i = 0; i < 4; i++) finish(original);
     original.hands.push({ ...score(200, -100, 'In progress'), scoring: { bonusA: 200 }, date: '2026-11-16' });
@@ -283,6 +320,11 @@ test('malformed and corrupt backups are rejected', async t => {
     'duplicate seed': s => { s.seed[0] = s.seed[1]; },
     'out of range order': s => { s.order[0] = 6; },
     'fractional order': s => { s.order[0] = 0.5; },
+    'resting shuffle seat': s => { s.firstShuffleSeat = 4; },
+    'invalid archived shuffle seat': s => {
+      finish(s);
+      s.games[0].firstShuffleSeat = null;
+    },
     'unsupported target': s => { s.target = 750; },
     'missing hands': s => { delete s.hands; },
     'non-five score': s => { s.hands = [score(51, 50)]; },
@@ -343,7 +385,7 @@ for (const target of [500, 1000]) {
       const next = engine.next(s);
       assert.equal(engine.won(s.hands, target), true);
       assert.equal(engine.complete(s), true);
-      assert.deepEqual(s.games, [{ lineup: tied.order, target, hands: completedHands }]);
+      assert.deepEqual(s.games, [{ lineup: tied.order, target, hands: completedHands, firstShuffleSeat: tied.firstShuffleSeat }]);
       assert.deepEqual(s.hands, []);
       assert.deepEqual(s.order, next);
       assert.equal(engine.valid(s), true);
